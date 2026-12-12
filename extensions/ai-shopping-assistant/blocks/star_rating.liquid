@@ -1,0 +1,1020 @@
+{% assign assistant_title = block.settings.assistant_title %}
+{% assign welcome_message = block.settings.welcome_message %}
+
+
+<div id="ai-shopping-assistant-{{ block.id }}" class="ai-shopping-assistant" data-ai-assistant {{
+  block.shopify_attributes }}>
+  <!-- Floating launcher -->
+  <button type="button" class="ai-assistant-launcher" aria-label="Open AI Shopping Assistant" aria-expanded="false">
+    <span class="ai-launcher-sparkle">✦</span>
+  </button>
+
+  <!-- Chat window -->
+  <section class="ai-assistant-panel" aria-label="AI Shopping Assistant" hidden>
+
+    <!-- Header -->
+    <div class="ai-assistant-header">
+      <div class="ai-header-brand">
+        <div class="ai-header-icon">✦</div>
+        <div>
+          <div class="ai-brand-name">CASA LIVING</div>
+          <div class="ai-header-title">
+            {{ assistant_title | escape }}
+          </div>
+        </div>
+      </div>
+
+      <div class="ai-header-actions">
+        <span class="ai-online">
+          <span class="ai-online-dot"></span>
+          Online
+        </span>
+
+        <button type="button" class="ai-close-button" aria-label="Close assistant">×</button>
+      </div>
+    </div>
+
+    <!-- Chat body -->
+    <div class="ai-assistant-content">
+
+      <div class="ai-welcome-card">
+        <span class="ai-welcome-sparkle">✦</span>
+        <div>
+          <strong>Let's design a space you love.</strong>
+          <p>{{ welcome_message | escape }}</p>
+        </div>
+      </div>
+
+      <div class="ai-chat-messages" aria-live="polite">
+        <div class="ai-message ai-bot-message">
+          <div class="ai-message-avatar">✦</div>
+          <div class="ai-message-bubble">
+            Hello! 👋 I'm your AI shopping assistant.
+            I can help you discover products and find the
+            perfect pieces for your space.
+            What are you looking for today?
+          </div>
+        </div>
+      </div>
+
+
+      <!-- Dynamic Shopify suggestions -->
+      <div class="ai-suggestions" aria-live="polite">
+        <span class="ai-suggestions-loading">
+          Loading store collections...
+        </span>
+      </div>
+
+    </div>
+
+    <!-- Input area -->
+    <form class="ai-assistant-form">
+      <input type="text" class="ai-assistant-input" placeholder="Ask anything..."
+        aria-label="Ask the shopping assistant" autocomplete="off">
+
+      <button type="submit" class="ai-send-button" aria-label="Send message">
+        ↑
+      </button>
+    </form>
+
+    <div class="ai-assistant-footer">
+      Recommendations will be based on products available in this store.
+    </div>
+
+  </section>
+</div>
+
+
+<style>
+  /* =========================================
+     AI SHOPPING ASSISTANT - ROOT
+  ========================================= */
+
+  #ai-shopping-assistant-{{ block.id }} {
+    --ai-accent: {{ block.settings.accent_color | default: '#B9579D' }};
+    --ai-accent-dark: #984d91;
+    --ai-accent-light: color-mix(in srgb, var(--ai-accent) 80%, white 20%);
+
+    font-family: Arial, sans-serif;
+    position: relative;
+    z-index: 999999;
+  }
+
+  #ai-shopping-assistant-{{ block.id }} *,
+  #ai-shopping-assistant-{{ block.id }} *::before,
+  #ai-shopping-assistant-{{ block.id }} *::after {
+    box-sizing: border-box;
+  }
+
+  /* =========================================
+     FLOATING LAUNCHER BUTTON
+  ========================================= */
+
+  #ai-shopping-assistant-{{ block.id }} .ai-assistant-launcher {
+    position: fixed;
+    right: 25px;
+    bottom: 25px;
+
+    width: 62px;
+    height: 62px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border: none;
+    border-radius: 50%;
+
+    /* Fallback and light accent background */
+    background: #C77DB2;
+    background: var(--ai-accent-light);
+
+    color: #ffffff;
+    font-size: 35px;
+    line-height: 1;
+
+    cursor: pointer;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.18);
+
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    z-index: 999999;
+  }
+
+  #ai-shopping-assistant-{{ block.id }} .ai-assistant-launcher:hover {
+    transform: scale(1.08);
+    box-shadow: 0 7px 28px rgba(0, 0, 0, 0.22);
+  }
+
+  #ai-shopping-assistant-{{ block.id }} .ai-launcher-sparkle {
+    display: block;
+    color: #ffffff;
+    font-size: 35px;
+    line-height: 1;
+  }
+
+  /* =========================================
+     CHAT PANEL
+  ========================================= */
+
+  #ai-shopping-assistant-{{ block.id }} .ai-assistant-panel {
+    position: fixed;
+    right: 25px;
+    bottom: 100px;
+
+    width: 390px;
+    max-width: calc(100vw - 30px);
+    height: min(620px, calc(100vh - 125px));
+
+    background: #ffffff;
+    border: 1px solid #eeeeee;
+    border-radius: 20px;
+
+    overflow: hidden;
+    box-shadow: 0 10px 45px rgba(0, 0, 0, 0.18);
+
+    display: flex;
+    flex-direction: column;
+
+    z-index: 999999;
+    animation: aiAssistantOpen 0.25s ease;
+  }
+
+  #ai-shopping-assistant-{{ block.id }} .ai-assistant-panel[hidden] {
+    display: none !important;
+  }
+
+  @keyframes aiAssistantOpen {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* =========================================
+     HEADER
+  ========================================= */
+
+  #ai-shopping-assistant-{{ block.id }} .ai-assistant-header {
+    min-height: 86px;
+    padding: 15px 18px;
+
+    background: linear-gradient(110deg, #bd5b9e, #984d91);
+    color: #ffffff;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+
+  #ai-shopping-assistant-{{ block.id }} .ai-header-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  #ai-shopping-assistant-{{ block.id }} .ai-header-icon {
+    width: 48px;
+    height: 48px;
+    min-width: 48px;
+
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.2);
+
+    display: grid;
+    place-items: center;
+
+    font-size: 28px;
+    color: #ffffff;
+  }
+
+  #ai-shopping-assistant-{{ block.id }} .ai-brand-name {
+    font-size: 10px;
+    letter-spacing: 2px;
+    margin-bottom: 5px;
+  }
+
+  #ai-shopping-assistant-{{ block.id }} .ai-header-title {
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  #ai-shopping-assistant-{{ block.id }} .ai-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  #ai-shopping-assistant-{{ block.id }} .ai-online {
+    font-size: 11px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+
+  #ai-shopping-assistant-{{ block.id }} .ai-online-dot {
+    width: 8px;
+    height: 8px;
+    background: #8af0b2;
+    border-radius: 50%;
+  }
+
+  #ai-shopping-assistant-{{ block.id }} .ai-close-button {
+    border: 0;
+    background: transparent;
+    color: #ffffff;
+    font-size: 27px;
+    cursor: pointer;
+    padding: 0 2px;
+  }
+
+  /* =========================================
+     CHAT CONTENT
+  ========================================= */
+
+  #ai-shopping-assistant-{{ block.id }} .ai-assistant-content {
+    flex: 1;
+    min-height: 0;
+
+    overflow-y: auto;
+    padding: 16px;
+
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  #ai-shopping-assistant-{{ block.id }} .ai-welcome-card {
+    display: flex;
+    gap: 12px;
+
+    padding: 16px;
+    border: 1px solid #eeeeee;
+    border-radius: 16px;
+    background: #ffffff;
+  }
+
+  #ai-shopping-assistant-{{ block.id }} .ai-welcome-sparkle {
+    color: var(--ai-accent);
+    font-size: 24px;
+  }
+
+  #ai-shopping-assistant-{{ block.id }} .ai-welcome-card strong {
+    font-size: 15px;
+    color: #28242a;
+  }
+
+  #ai-shopping-assistant-{{ block.id }} .ai-welcome-card p {
+    margin: 7px 0 0;
+    color: #888888;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  /* =========================================
+     CHAT MESSAGES
+  ========================================= */
+
+  #ai-shopping-assistant-{{ block.id }} .ai-chat-messages {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  #ai-shopping-assistant-{{ block.id }} .ai-message {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  #ai-shopping-assistant-{{ block.id }} .ai-message-avatar {
+    width: 28px;
+    height: 28px;
+    min-width: 28px;
+
+    display: grid;
+    place-items: center;
+
+    background: var(--ai-accent);
+    color: #ffffff;
+    border-radius: 50%;
+  }
+
+  #ai-shopping-assistant-{{ block.id }} .ai-message-bubble {
+    background: #f7f5f7;
+    padding: 12px;
+
+    border-radius: 5px 14px 14px 14px;
+
+    font-size: 13px;
+    line-height: 1.6;
+    color: #444444;
+
+    max-width: 85%;
+    overflow-wrap: anywhere;
+  }
+
+  #ai-shopping-assistant-{{ block.id }} .ai-user-message {
+    justify-content: flex-end;
+  }
+
+  #ai-shopping-assistant-{{ block.id }} .ai-user-message .ai-message-bubble {
+    background: var(--ai-accent);
+    color: #ffffff;
+    border-radius: 14px 5px 14px 14px;
+  }
+
+  /* =========================================
+     DYNAMIC SUGGESTIONS
+  ========================================= */
+
+  #ai-shopping-assistant-{{ block.id }} .ai-suggestions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  #ai-shopping-assistant-{{ block.id }} .ai-suggestion {
+    border: 1px solid #e8e5e8;
+    border-radius: 22px;
+
+    padding: 9px 12px;
+
+    background: #ffffff;
+    color: #444444;
+
+    font-size: 11px;
+    cursor: pointer;
+
+    transition: border-color 0.2s ease, color 0.2s ease;
+  }
+
+  #ai-shopping-assistant-{{ block.id }} .ai-suggestion:hover {
+    border-color: var(--ai-accent);
+    color: var(--ai-accent-dark);
+  }
+
+  /* =========================================
+     INPUT AND SEND BUTTON
+  ========================================= */
+
+  #ai-shopping-assistant-{{ block.id }} .ai-assistant-form {
+    display: flex;
+    gap: 8px;
+
+    padding: 12px 14px;
+    border-top: 1px solid #eeeeee;
+  }
+
+  #ai-shopping-assistant-{{ block.id }} .ai-assistant-input {
+    min-width: 0;
+    flex: 1;
+
+    height: 45px;
+    padding: 0 14px;
+
+    border: 1px solid #eeeeee;
+    border-radius: 12px;
+
+    background: #fafafa;
+    font-size: 13px;
+    outline: none;
+  }
+
+  #ai-shopping-assistant-{{ block.id }} .ai-assistant-input:focus {
+    border-color: var(--ai-accent);
+  }
+
+  #ai-shopping-assistant-{{ block.id }} .ai-send-button {
+    width: 45px;
+    height: 45px;
+    min-width: 45px;
+
+    border: 0;
+    border-radius: 50%;
+
+    background: var(--ai-accent);
+    color: #ffffff;
+
+    font-size: 25px;
+    cursor: pointer;
+  }
+
+  #ai-shopping-assistant-{{ block.id }} .ai-send-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  /* =========================================
+     FOOTER
+  ========================================= */
+
+  #ai-shopping-assistant-{{ block.id }} .ai-assistant-footer {
+    padding: 0 14px 12px;
+
+    text-align: center;
+    color: #aaaaaa;
+    font-size: 10px;
+  }
+
+  /* =========================================
+     PRODUCT RECOMMENDATION CARDS
+  ========================================= */
+
+  #ai-shopping-assistant-{{ block.id }} .ai-product-card {
+    width: 100%;
+
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+
+    padding: 10px;
+    margin-top: 10px;
+
+    border: 1px solid #eeeeee;
+    border-radius: 12px;
+
+    background: #ffffff;
+  }
+
+  #ai-shopping-assistant-{{ block.id }} .ai-product-image {
+    width: 90px;
+    height: 90px;
+    min-width: 90px;
+
+    object-fit: cover;
+    border-radius: 9px;
+
+    background: #f7f5f7;
+  }
+
+  #ai-shopping-assistant-{{ block.id }} .ai-product-info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  #ai-shopping-assistant-{{ block.id }} .ai-product-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #28242a;
+  }
+
+  #ai-shopping-assistant-{{ block.id }} .ai-product-description {
+    font-size: 11px;
+    color: #888888;
+    margin: 5px 0;
+    line-height: 1.5;
+  }
+
+  #ai-shopping-assistant-{{ block.id }} .ai-product-price {
+    font-size: 13px;
+    font-weight: 700;
+    margin: 6px 0;
+  }
+
+  #ai-shopping-assistant-{{ block.id }} .ai-product-variant {
+    width: 100%;
+    max-width: 190px;
+
+    margin: 6px 0;
+    padding: 7px;
+
+    border: 1px solid #e8e5e8;
+    border-radius: 7px;
+
+    background: #ffffff;
+    font-size: 11px;
+  }
+
+  #ai-shopping-assistant-{{ block.id }} .ai-add-cart {
+    border: 0;
+    border-radius: 7px;
+
+    padding: 8px 12px;
+
+    background: var(--ai-accent);
+    color: #ffffff;
+
+    font-size: 11px;
+    cursor: pointer;
+  }
+
+  #ai-shopping-assistant-{{ block.id }} .ai-add-cart:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  /* =========================================
+     MOBILE RESPONSIVE
+  ========================================= */
+
+  @media (max-width: 480px) {
+    #ai-shopping-assistant-{{ block.id }} .ai-assistant-launcher {
+      right: 16px;
+      bottom: 16px;
+
+      width: 56px;
+      height: 56px;
+    }
+
+    #ai-shopping-assistant-{{ block.id }} .ai-assistant-panel {
+      right: 10px;
+      bottom: 82px;
+
+      width: calc(100vw - 20px);
+      max-width: none;
+
+      height: min(620px, calc(100dvh - 100px));
+    }
+
+    #ai-shopping-assistant-{{ block.id }} .ai-assistant-header {
+      padding: 13px 14px;
+    }
+
+    #ai-shopping-assistant-{{ block.id }} .ai-header-title {
+      font-size: 14px;
+    }
+
+    #ai-shopping-assistant-{{ block.id }} .ai-product-image {
+      width: 75px;
+      height: 75px;
+      min-width: 75px;
+    }
+  }
+</style>
+
+
+
+
+<script>
+  (() => {
+    const root = document.getElementById(
+      'ai-shopping-assistant-{{ block.id }}'
+    );
+
+    if (!root || root.dataset.initialized === 'true') return;
+    root.dataset.initialized = 'true';
+
+    const launcher = root.querySelector('.ai-assistant-launcher');
+    const panel = root.querySelector('.ai-assistant-panel');
+    const closeButton = root.querySelector('.ai-close-button');
+    const form = root.querySelector('.ai-assistant-form');
+    const input = root.querySelector('.ai-assistant-input');
+    const messages = root.querySelector('.ai-chat-messages');
+    const suggestionContainer = root.querySelector('.ai-suggestions');
+    const content = root.querySelector('.ai-assistant-content');
+
+    const API_URL = '/apps/ai-shopping-assistant';
+
+    function openAssistant() {
+      panel.hidden = false;
+      launcher.setAttribute('aria-expanded', 'true');
+      input.focus();
+    }
+
+    function closeAssistant() {
+      panel.hidden = true;
+      launcher.setAttribute('aria-expanded', 'false');
+    }
+
+    function scrollToBottom() {
+      content.scrollTop = content.scrollHeight;
+    }
+
+    function addMessage(message, type = 'bot') {
+      const row = document.createElement('div');
+
+      row.className =
+        'ai-message ' +
+        (type === 'user' ? 'ai-user-message' : 'ai-bot-message');
+
+      if (type === 'bot') {
+        const avatar = document.createElement('div');
+        avatar.className = 'ai-message-avatar';
+        avatar.textContent = '✦';
+        row.appendChild(avatar);
+      }
+
+      const bubble = document.createElement('div');
+      bubble.className = 'ai-message-bubble';
+      bubble.textContent = message;
+
+      row.appendChild(bubble);
+      messages.appendChild(row);
+
+      scrollToBottom();
+      return row;
+    }
+
+    function addProductCards(products) {
+      products.forEach((product) => {
+        const variants = Array.isArray(product.variants)
+          ? product.variants
+          : [];
+
+        const availableVariants = variants.filter(
+          (variant) => variant.availableForSale
+        );
+
+        const card = document.createElement('div');
+        card.className = 'ai-product-card';
+
+        if (product.image) {
+          const image = document.createElement('img');
+          image.className = 'ai-product-image';
+          image.src = product.image;
+          image.alt = product.imageAlt || product.title;
+          image.loading = 'lazy';
+          card.appendChild(image);
+        }
+
+        const info = document.createElement('div');
+        info.className = 'ai-product-info';
+
+        const title = document.createElement('div');
+        title.className = 'ai-product-title';
+        title.textContent = product.title;
+
+        const description = document.createElement('div');
+        description.className = 'ai-product-description';
+        description.textContent =
+          (product.description || '').slice(0, 110);
+
+        const price = document.createElement('div');
+        price.className = 'ai-product-price';
+
+        const variant = availableVariants[0] || variants[0];
+
+        price.textContent = variant
+          ? 'Price: ' + variant.price
+          : 'Price unavailable';
+
+        // Variant selector, shown when multiple variants are available.
+        let selectedVariant = variant;
+
+        if (availableVariants.length > 1) {
+          const select = document.createElement('select');
+          select.className = 'ai-product-variant';
+
+          availableVariants.forEach((item) => {
+            const option = document.createElement('option');
+            option.value = item.id;
+            option.textContent =
+              item.title + ' — ' + item.price;
+            select.appendChild(option);
+          });
+
+          selectedVariant = availableVariants[0];
+
+          select.addEventListener('change', () => {
+            selectedVariant = availableVariants.find(
+              (item) => item.id === select.value
+            );
+
+            if (selectedVariant) {
+              price.textContent = 'Price: ' + selectedVariant.price;
+            }
+          });
+
+          info.appendChild(select);
+        }
+
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'ai-add-cart';
+        button.textContent = 'Add to Cart';
+
+        if (!availableVariants.length) {
+          button.disabled = true;
+          button.textContent = 'Unavailable';
+        } else {
+          button.addEventListener('click', async () => {
+            if (!selectedVariant?.id) return;
+
+            const variantId = selectedVariant.id.split('/').pop();
+
+            button.disabled = true;
+            button.textContent = 'Adding...';
+
+            try {
+              const shopifyRoot =
+                window.Shopify?.routes?.root || '/';
+
+              const response = await fetch(
+                shopifyRoot + 'cart/add.js',
+                {
+                  method: 'POST',
+                  headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                  },
+                  body: JSON.stringify({
+                    items: [{
+                      id: Number(variantId),
+                      quantity: 1
+                    }]
+                  })
+                }
+              );
+
+              const cartResult = await response.json();
+
+              if (!response.ok) {
+                throw new Error(
+                  cartResult.description ||
+                  cartResult.message ||
+                  'Unable to add this product.'
+                );
+              }
+
+              button.textContent = 'Added ✓';
+
+              addMessage(
+                product.title + ' has been added to your cart!',
+                'bot'
+              );
+            } catch (error) {
+              console.error('Add to cart error:', error);
+
+              button.disabled = false;
+              button.textContent = 'Try Again';
+
+              addMessage(
+                error instanceof Error
+                  ? error.message
+                  : 'Unable to add this product to your cart.',
+                'bot'
+              );
+            }
+          });
+        }
+
+        info.appendChild(title);
+        info.appendChild(description);
+        info.appendChild(price);
+        info.appendChild(button);
+
+        card.appendChild(info);
+        messages.appendChild(card);
+      });
+
+      scrollToBottom();
+    }
+
+    async function sendMessage(
+      message,
+      searchType = 'text',
+      searchValue = ''
+    ) {
+      const cleanMessage = String(message || '').trim();
+
+      if (!cleanMessage) return;
+
+      addMessage(cleanMessage, 'user');
+
+      input.value = '';
+      input.disabled = true;
+
+      const loadingMessage = addMessage(
+        'Searching products in our store...',
+        'bot'
+      );
+
+      try {
+        const response = await fetch(API_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          },
+          credentials: 'same-origin',
+          body: JSON.stringify({
+            message: cleanMessage,
+            type: searchType,
+            value: searchValue
+          })
+        });
+
+        const result = await response.json();
+
+        loadingMessage.remove();
+
+        if (!response.ok || !result.success) {
+          throw new Error(
+            result.message || 'Product search failed.'
+          );
+        }
+
+        if (!Array.isArray(result.products) ||
+          result.products.length === 0) {
+          addMessage(
+            'I could not find an exact match for "' +
+            cleanMessage +
+            '". You can try a product name, category, or collection. I can also help you explore similar products.',
+            'bot'
+          );
+          return;
+        }
+
+        const availableCount = result.products.filter(product =>
+          product.variants?.some(variant => variant.availableForSale)
+        ).length;
+
+        addMessage(
+          'I found ' + result.products.length +
+          ' matching products. ' + availableCount +
+          ' have available variants. Here are your options:',
+          'bot'
+        );
+
+        addMessage(
+          'I found ' + result.count +
+          ' matching products for you:',
+          'bot'
+        );
+
+        addProductCards(result.products);
+
+      } catch (error) {
+        console.error('Shopping assistant error:', error);
+
+        loadingMessage.remove();
+
+        addMessage(
+          error instanceof Error
+            ? error.message
+            : 'Something went wrong while searching products.',
+          'bot'
+        );
+      } finally {
+        input.disabled = false;
+        input.focus();
+      }
+    }
+
+    async function loadStoreSuggestions() {
+      suggestionContainer.replaceChildren();
+
+      const loading = document.createElement('span');
+      loading.textContent = 'Loading store suggestions...';
+      suggestionContainer.appendChild(loading);
+
+      try {
+        const response = await fetch(API_URL, {
+          method: 'GET',
+          headers: {
+            'Accept': 'application/json'
+          },
+          credentials: 'same-origin',
+          cache: 'no-store'
+        });
+
+        const result = await response.json();
+
+        if (
+          !response.ok ||
+          !result.success ||
+          !Array.isArray(result.suggestions)
+        ) {
+          throw new Error(
+            result.message || 'Unable to load store suggestions.'
+          );
+        }
+
+        suggestionContainer.replaceChildren();
+
+        if (result.suggestions.length === 0) {
+          suggestionContainer.textContent =
+            'Ask me to explore products in our store.';
+          return;
+        }
+
+        result.suggestions.forEach((suggestion) => {
+          const button = document.createElement('button');
+
+          button.type = 'button';
+          button.className = 'ai-suggestion';
+          button.textContent = suggestion.label;
+
+          button.addEventListener('click', () => {
+            sendMessage(
+              suggestion.message,
+              suggestion.type,
+              suggestion.value
+            );
+          });
+
+          suggestionContainer.appendChild(button);
+        });
+
+        console.log(
+          'Shopify suggestions loaded:',
+          result.suggestions
+        );
+
+      } catch (error) {
+        console.error('Store suggestions error:', error);
+
+        suggestionContainer.replaceChildren();
+
+        const fallback = document.createElement('span');
+        fallback.textContent =
+          'Ask me what products are available in our store.';
+
+        suggestionContainer.appendChild(fallback);
+      }
+    }
+
+    launcher.addEventListener('click', openAssistant);
+    closeButton.addEventListener('click', closeAssistant);
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      sendMessage(input.value);
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !panel.hidden) {
+        closeAssistant();
+      }
+    });
+
+    loadStoreSuggestions();
+  })();
+</script>
+
+
+
+{% schema %}
+{
+"name": "AI Shopping Assistant",
+"target": "body",
+"settings": [
+{
+"type": "text",
+"id": "assistant_title",
+"label": "Assistant title",
+"default": "AI SHOPPING ASSISTANT"
+},
+{
+"type": "text",
+"id": "welcome_message",
+"label": "Welcome message",
+"default": "Tell me what you're looking for, or share a photo of your room."
+},
+{
+"type": "color",
+"id": "accent_color",
+"label": "Assistant colour",
+"default": "#B9579D"
+}
+]
+}
+{% endschema %}
